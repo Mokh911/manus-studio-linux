@@ -26,6 +26,23 @@ limits come from.
 | Chat / tasks / cloud agents | ✅ works | served by `api.manus.im` |
 | Browser-based sign-in | ✅ works | `manuslocal://` protocol registered by the installer |
 | **My Computer / local device control** | ❌ not available | the official package ships computer-use helpers under `helper/darwin` and `bin/manus-computer-operator` for macOS/Windows only — there is **no Linux helper anywhere in the official payload**. This is a payload limitation, not a wrapper bug. |
+
+## Technical detail — how the helper is resolved (for the next fix)
+
+`AddonHelperLocator` in the shipped app resolves the computer-use addon helper
+per platform and launches it for Linux with a daemon/socket (or stdio) contract,
+e.g.:
+
+```
+<helperPath> --daemonize --socket <socketPath> --server <server>
+```
+
+For the shipped payload this resolves only for the `darwin` platform, so on Linux
+the helper resolution fails and the feature stays disabled.
+
+Whether a newer published build (2.0.8 – 2.0.11 are currently downloadable, 2.0.12
+returns 403) ships a `helper/linux` binary is pending inspection of those
+packages — that would be the path to enable "My Computer" on Linux.
 | System tray icon | ⚠️ disabled | tray integration is macOS/Windows-specific in the app; closing the window quits |
 | GPU acceleration | ⚠️ software rendering | launcher passes `--disable-gpu --enable-unsafe-swiftshader` (verified on Intel Haswell iGPU; machines with proper Vulkan/GL drivers may tolerate removing these flags) |
 
@@ -40,3 +57,11 @@ limits come from.
 | Menu entry | `~/.local/share/applications/manus-studio.desktop` |
 | Profile | `~/.config/Manus Studio/` |
 | Manual-run log | `~/.local/share/manus-studio/run.log` |
+
+## ملاحظة: خاصية "My Computer" (التحكم بالجهاز)
+- **ما تتوفر** في هذه النسخة (2.0.7) لأن الحزمة الرسمية (Manus Studio) ships helpers
+  للـ macOS/Windows only (helper/darwin + bin/manus-computer-operator).
+- كود التطبيق يتوقع helper للـ Linux (launch args: `--daemonize --socket … --server …`),
+  لكن Manus لم تصدر helper لـ Linux — hence "My Computer" غير متاح.
+- إصدارات أحدث (2.0.8–2.0.11) موجودة على `download.manus.im`؛ فحص helper
+  Linux داخلها ما تحققش كاملًا في هذه الجلسة.
